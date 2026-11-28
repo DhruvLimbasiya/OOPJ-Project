@@ -536,26 +536,6 @@ class PassengerTrain extends Train {
 
 // ---------- Background Threads ----------
 
-// Prints the current date and time to the console every 5 seconds
-class DateTimePrinter extends Thread {
-    volatile boolean running = true;
-
-    public void stopThread() { running = false; }
-
-    @Override
-    public void run() {
-        SimpleDateFormat fmt = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
-        while (running) {
-            System.out.println("\n[" + fmt.format(new Date()) + "]");
-            try {
-                Thread.sleep(5000);
-            } catch (InterruptedException e) {
-                break;
-            }
-        }
-    }
-}
-
 // Checks every 30 seconds if any coach is below 10% seat capacity and prints an alert
 class SeatAvailabilityMonitor extends Thread {
     private final SeatManager seatManager;
@@ -975,11 +955,6 @@ public class RailwayBookingSystem {
         SeatManager    seatMgr     = new SeatManager();
         BookingManager bookingMgr  = new BookingManager(seatMgr, scanner);
 
-        // DateTimePrinter prints current time every 5 seconds
-        DateTimePrinter dtp = new DateTimePrinter();
-        dtp.setDaemon(true);
-        dtp.start();
-
         // SeatAvailabilityMonitor alerts when a coach is nearly full
         SeatAvailabilityMonitor sam = new SeatAvailabilityMonitor(seatMgr);
         sam.setDaemon(true);
@@ -1008,6 +983,8 @@ public class RailwayBookingSystem {
                 continue;
             }
 
+
+              
             switch (choice) {
                 case 1: bookingMgr.bookTicket();                        break;
                 case 2: bookingMgr.cancelTicket();                      break;
@@ -1019,7 +996,6 @@ public class RailwayBookingSystem {
                 case 8: bookingMgr.adminMode();                         break;
                 case 9:
                     System.out.println("Goodbye!");
-                    dtp.stopThread();
                     sam.stopMonitor();
                     scanner.close();
                     System.exit(0);
